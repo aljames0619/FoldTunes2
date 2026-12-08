@@ -1,65 +1,14 @@
 
-name: Build FoldTunes APK
-
-on:
-  push:
-    branches:
-      - main
-  workflow_dispatch:
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Prepare web assets
+      - name: Build Android APK
+        working-directory: android
         run: |
-          mkdir -p www
-          cp index.html www/index.html
+          echo "Current directory:"
+          pwd
 
-      - name: Generate Android project
-        run: |
-          if [ ! -d android ]; then
-            npx cap add android
-          fi
+          echo "Checking Gradle wrapper:"
+          ls -la
 
-      - name: Sync Capacitor
-        run: npx cap sync android
+          test -f gradlew
 
-      - name: Patch Android Manifest
-        run: python3 patch_android.py
-
-      - name: Verify Gradle
-        run: |
-          test -f android/gradlew
-          test -f android/app/src/main/AndroidManifest.xml
-          echo "Android project successfully generated"
-
-      - name: Build APK
-        run: |
-          chmod +x android/gradlew
-          cd android
+          chmod +x gradlew
           ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: FoldTunes-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
