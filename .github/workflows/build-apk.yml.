@@ -18,11 +18,10 @@ jobs:
       - run: mkdir www && cp index.html www/index.html
       - run: npm install
       - run: npx cap add android
+      - run: chmod +x gradlew && ./gradlew assembleDebug
+  working-directory: android
       - run: python3 patch_android.py
       - run: npx cap sync android
-      - run: chmod +x gradlew working-directory: android
-      - run: ./gradlew assembleDebug 
-        working-directory: android
       - uses: actions/upload-artifact@v4
         with:
           name: foldtunes-apk
